@@ -43,7 +43,15 @@ function setupThemeToggle() {
         }
     };
 
+    // Determine current theme: use saved theme or system preference
     const currentTheme = localStorage.getItem("theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    
+    // Apply theme on page load if dark mode
+    if (currentTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+    }
+    
+    // Update icons to reflect current theme
     updateIcons(currentTheme);
 
     themeToggle.addEventListener("click", () => {
