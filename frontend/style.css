@@ -857,6 +857,116 @@ main {
 }
 
 /* ============================================================
+   MATCH SCORE
+   ============================================================ */
+
+.skills-panel {
+    margin-bottom: 2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+}
+
+.skills-panel summary {
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+}
+
+.skills-panel summary:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.skills-title {
+    margin: 0 0.5rem 0 0.25rem;
+    font-weight: 700;
+}
+
+.skills-form {
+    display: grid;
+    gap: 1.25rem;
+    padding: 0.25rem 1.25rem 1.25rem;
+}
+
+.skills-form fieldset {
+    min-width: 0;
+    border: none;
+}
+
+.skills-form legend {
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.skills-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.skill-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--surface-strong);
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.skill-option input {
+    accent-color: var(--text);
+}
+
+.skill-option:has(input:checked) {
+    border-color: var(--text);
+}
+
+.skills-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.88rem;
+}
+
+.badge-best {
+    background: var(--text);
+    color: var(--bg);
+}
+
+.match {
+    margin-bottom: 0.9rem;
+    font-size: 0.88rem;
+}
+
+.match-track {
+    height: 6px;
+    margin: 0.35rem 0;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: var(--tag-bg-hover);
+}
+
+.match-bar {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--text);
+}
+
+.card .match-reasons {
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+/* ============================================================
    skeleton loaders
    ============================================================ */
 
