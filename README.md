@@ -29,6 +29,7 @@ OpenForge was built to solve that friction—indexing 500+ hand-picked repositor
 | **Smart Autocomplete** | Keyboard-navigable live suggestions for projects & technologies |
 | **Unified Dark Mode** | Premium, eye-friendly theme with SVG toggle icon & zero white flashes (FOUC) |
 | **Local Bookmarks** | Save favorite projects for later reference using safe browser local storage |
+| **Match score** | Pick your skills to see how well each project fits. Worked out in your browser, nothing is sent |
 | **Smart filtering** | Search by project, tech stack, tags, difficulty level |
 | **Safe rendering** | No XSS risk — all user content sanitized via DOM APIs |
 
@@ -98,6 +99,7 @@ API_URL=http://127.0.0.1:5000/api bash ../scripts/generate-config.sh
 
 ```bash
 python -m unittest backend.test_app -v
+node --test tests/match.test.js
 ```
 
 ## 📡 API Reference
