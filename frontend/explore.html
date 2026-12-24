@@ -113,6 +113,35 @@
             </div>
         </div>
 
+        <details id="skills-panel" class="skills-panel">
+            <summary>
+                <span class="skills-title">My Skills</span>
+                <span id="skills-summary" class="text-muted" aria-live="polite">Pick your skills to see how well each project matches.</span>
+            </summary>
+            <form id="skills-form" class="skills-form">
+                <fieldset data-skill-group="languages">
+                    <legend>Languages</legend>
+                    <div class="skills-options"></div>
+                </fieldset>
+                <fieldset data-skill-group="frameworks">
+                    <legend>Frameworks</legend>
+                    <div class="skills-options"></div>
+                </fieldset>
+                <fieldset data-skill-group="interests">
+                    <legend>Interests</legend>
+                    <div class="skills-options"></div>
+                </fieldset>
+                <fieldset data-skill-group="experience">
+                    <legend>Experience</legend>
+                    <div class="skills-options"></div>
+                </fieldset>
+                <div class="skills-footer">
+                    <p class="text-muted">Your choices stay in this browser. The score compares them with the tags and difficulty of each project.</p>
+                    <button type="reset" class="btn btn-secondary">Clear skills</button>
+                </div>
+            </form>
+        </details>
+
         <section
   class="active-filters-summary"
   aria-live="polite"
@@ -146,6 +175,7 @@
     </footer>
 
     <script src="config.js"></script>
+    <script src="match.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
