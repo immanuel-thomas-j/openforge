@@ -13,8 +13,13 @@ const COLD_START_DELAY_MS = 4000;
 let heroSearchIndex = null;
 let projectSearchIndex = null;
 
+// Global State for the match score on the explore page (see match.js)
+let shownProjects = null;
+let skillPreferences = null;
+
 document.addEventListener("DOMContentLoaded", () => {
     setupNavigation();
+    setupSkillsPanel();
     setupProjectPage();
     setupProjectDetailsPage();
     setupIssuePage();
@@ -256,6 +261,90 @@ function setupProjectPage() {
     });
 }
 
+// The "My Skills" panel. Scores are worked out in match.js, in the browser only.
+function setupSkillsPanel() {
+    const panel = document.getElementById("skills-panel");
+    const form = document.getElementById("skills-form");
+    const summary = document.getElementById("skills-summary");
+    if (!panel || !form || !summary) return;
+
+    const defaultSummary = summary.textContent;
+    skillPreferences = OpenForgeMatch.loadPreferences();
+
+    form.querySelectorAll("[data-skill-group]").forEach((group) => {
+        const name = group.dataset.skillGroup;
+        const isSingle = name === "experience";
+
+        OpenForgeMatch.OPTIONS[name].forEach((option) => {
+            const label = document.createElement("label");
+            label.className = "skill-option";
+            const input = document.createElement("input");
+            input.type = isSingle ? "radio" : "checkbox";
+            input.name = name;
+            input.value = option;
+            // defaultChecked stays false, so the reset button really clears saved choices.
+            input.checked = isSingle ? skillPreferences.experience === option : skillPreferences[name].includes(option);
+            const text = document.createElement("span");
+            text.textContent = option;
+            label.append(input, text);
+            group.querySelector(".skills-options").appendChild(label);
+        });
+    });
+
+    const updateSummary = (saved = true) => {
+        const { languages, frameworks, interests, experience } = skillPreferences;
+        const chosen = [...languages, ...frameworks, ...interests, experience].filter(Boolean);
+        summary.textContent = chosen.length ? chosen.join(", ") : defaultSummary;
+        if (!saved && chosen.length) summary.textContent += " (not saved: this browser blocks storage)";
+    };
+
+    const applyChoices = () => {
+        const data = new FormData(form);
+        skillPreferences = OpenForgeMatch.cleanPreferences({
+            languages: data.getAll("languages"),
+            frameworks: data.getAll("frameworks"),
+            interests: data.getAll("interests"),
+            experience: data.get("experience"),
+        });
+        updateSummary(OpenForgeMatch.savePreferences(skillPreferences));
+        // Only the scores change, so the loaded projects are used again.
+        if (shownProjects) renderProjects(shownProjects);
+    };
+
+    form.addEventListener("change", applyChoices);
+    form.addEventListener("submit", (event) => event.preventDefault());
+    // The reset event fires before the fields are cleared.
+    form.addEventListener("reset", () => window.setTimeout(applyChoices, 0));
+
+    updateSummary();
+}
+
+function renderMatch(match) {
+    const box = document.createElement("div");
+    box.className = "match";
+
+    const score = document.createElement("strong");
+    score.textContent = `${match.score}% Match`;
+    box.appendChild(score);
+
+    const track = document.createElement("div");
+    track.className = "match-track";
+    track.setAttribute("aria-hidden", "true");
+    const bar = document.createElement("div");
+    bar.className = "match-bar";
+    bar.style.width = `${match.score}%`;
+    track.appendChild(bar);
+    box.appendChild(track);
+
+    if (match.reasons.length) {
+        const reasons = document.createElement("p");
+        reasons.className = "match-reasons";
+        reasons.textContent = match.reasons.join(" ");
+        box.appendChild(reasons);
+    }
+    return box;
+}
+
 function setupIssuePage() {
     const container = document.getElementById("issues-container");
     if (!container) return;
@@ -411,7 +500,11 @@ function renderProjects(projects) {
         return;
     }
 
-    projects.forEach(project => {
+    // Without chosen skills this keeps the order and gives no match.
+    const preferences = skillPreferences || OpenForgeMatch.cleanPreferences(null);
+    const hasChosenSort = Boolean(getProjectFilters().sort);
+
+    OpenForgeMatch.rankProjects(projects, preferences, hasChosenSort).forEach(({ project, match }) => {
         const difficulty = project.difficulty || "Medium";
 
         const article = document.createElement('article');
@@ -423,11 +516,18 @@ function renderProjects(projects) {
         badge.className = `badge badge-${difficulty.toLowerCase()}`;
         badge.textContent = difficulty;
         header.appendChild(badge);
+        if (match && match.isBest) {
+            const bestBadge = document.createElement('span');
+            bestBadge.className = 'badge badge-best';
+            bestBadge.textContent = 'Best Match';
+            header.appendChild(bestBadge);
+        }
         article.appendChild(header);
 
         const title = document.createElement('h3');
         title.textContent = project.name || 'Untitled project';
         article.appendChild(title);
+        if (match) article.appendChild(renderMatch(match));
 
         const desc = document.createElement('p');
         desc.textContent = project.description || 'No description provided.';
@@ -939,6 +1039,7 @@ function renderProjectSkeletons(container, count = 6) {
 
 async function fetchProjects() {
     const container = document.getElementById("projects-container");
+    shownProjects = null;
 
     renderProjectSkeletons(container);
 
@@ -965,6 +1066,7 @@ async function fetchProjects() {
         if (!response.ok) throw new Error(payload.error || "Failed to load projects");
         if (!Array.isArray(payload)) throw new Error("Invalid project data received");
 
+        shownProjects = payload;
         renderProjects(payload);
     } catch (error) {
         console.error("Error fetching projects:", error);
